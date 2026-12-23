@@ -266,6 +266,11 @@ export class CalculatorService implements OnDestroy {
     if (this.isKeyboardExempt(event)) {
       return; // leave keys to open menus and focused form controls
     }
+    if (this.isNumberSignTypedWithAlt(event)) {
+      consumeEvent();
+      this.handleEvaluation('fraction');
+      return;
+    }
     if (event.ctrlKey || event.metaKey) {
       const shortcut = this.shortcutOfKeypress(event);
       if (shortcut !== null) {
@@ -369,9 +374,21 @@ export class CalculatorService implements OnDestroy {
     return isPressKey && target.matches(KEYBOARD_PRESSABLE_SELECTOR) && target.matches(':focus-visible');
   }
 
+  // Swiss layouts type '#' with AltGr+3, or Option+3 on a Mac. AltGr may be reported as Ctrl+Alt.
+  private isNumberSignTypedWithAlt(event: KeyboardEvent): boolean {
+    return event.key === '#' && event.altKey && !event.metaKey;
+  }
+
   private isCircumflexKey(event: KeyboardEvent): boolean {
-    // German layout: key left of '1'; US-international layout: Shift+6
-    return (event.code === 'Backquote' && !event.shiftKey) || (event.code === 'Digit6' && event.shiftKey);
+    switch (event.code) {
+      case 'Backquote': // German layout: key left of '1'
+      case 'BracketLeft': // French layout: key right of 'P'
+        return !event.shiftKey;
+      case 'Digit6': // US-international layout: Shift+6
+        return event.shiftKey;
+      default:
+        return false;
+    }
   }
 
   private editCommand<N extends M.EditCommand.Name>(name: N, details: EditCommandDetails<N>): EditInvocation {

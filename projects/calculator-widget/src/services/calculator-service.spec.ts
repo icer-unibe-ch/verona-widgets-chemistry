@@ -477,6 +477,37 @@ describe('CalculatorService', () => {
     expect(input()).toBe('[2^□]');
   });
 
+  it('takes the circumflex dead key of a French keyboard as exponent, but not its diaeresis', () => {
+    calculator();
+    type('2');
+
+    press('Dead', { code: 'BracketLeft', shiftKey: true });
+    expect(input()).toBe('2');
+
+    press('Dead', { code: 'BracketLeft' });
+    expect(input()).toBe('[2^□]');
+  });
+
+  it('works out a fraction when the number sign is typed with AltGr or Option', () => {
+    for (const modifiers of [{ altKey: true }, { altKey: true, ctrlKey: true }]) {
+      calculator();
+      service.handleButton('clearAll', {});
+      type('1/4');
+
+      press('#', modifiers);
+      expect(output()).withContext(JSON.stringify(modifiers)).toBe('[1/4]');
+    }
+  });
+
+  it('leaves the number sign with Ctrl or Command to the browser', () => {
+    calculator();
+    type('1/4');
+
+    press('#', { ctrlKey: true });
+    press('#', { metaKey: true });
+    expect(output()).toBe('none');
+  });
+
   it('leaves keys to open menus', () => {
     calculator();
     type('1+2');
