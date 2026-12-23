@@ -448,6 +448,45 @@ describe('CalculatorService', () => {
   });
 
   //#endregion
+  //#region Language
+
+  it('speaks German unless configured otherwise', () => {
+    const unspecified: Array<Record<string, string>> = [{}, { LANGUAGE: '' }, { LANGUAGE: 'xx' }];
+    for (const parameters of unspecified) {
+      configure(parameters);
+      expect(calculator().locale().language).withContext(JSON.stringify(parameters)).toBe('de');
+    }
+  });
+
+  it('reports issues in the configured language', () => {
+    const messageByLanguage = {
+      de: 'Teilung durch Null',
+      fr: 'Division par zéro',
+      'fr-CH': 'Division par zéro',
+      it: 'Divisione per zero',
+    };
+    calculator();
+    type('1/0');
+    for (const [language, message] of Object.entries(messageByLanguage)) {
+      configure({ LANGUAGE: language });
+      service.handleEvaluation('decimal');
+      expect(output()).withContext(language).toBe(`issue: ${message}`);
+    }
+  });
+
+  it('takes the circumflex dead key of a Swiss keyboard as exponent when configured for Switzerland', () => {
+    configure({ LANGUAGE: 'de-CH' });
+    calculator();
+    type('2');
+
+    press('Dead', { code: 'Equal', shiftKey: true }); // the grave accent
+    expect(input()).toBe('2');
+
+    press('Dead', { code: 'Equal' });
+    expect(input()).toBe('[2^□]');
+  });
+
+  //#endregion
   //#region The state of the widget
 
   it('answers the keys which work out a result', () => {
@@ -475,6 +514,37 @@ describe('CalculatorService', () => {
 
     press('Dead', { code: 'Backquote' }); // the circumflex on a German keyboard
     expect(input()).toBe('[2^□]');
+  });
+
+  it('takes the circumflex dead key of a French keyboard as exponent, but not its diaeresis', () => {
+    calculator();
+    type('2');
+
+    press('Dead', { code: 'BracketLeft', shiftKey: true });
+    expect(input()).toBe('2');
+
+    press('Dead', { code: 'BracketLeft' });
+    expect(input()).toBe('[2^□]');
+  });
+
+  it('works out a fraction when the number sign is typed with AltGr or Option', () => {
+    for (const modifiers of [{ altKey: true }, { altKey: true, ctrlKey: true }]) {
+      calculator();
+      service.handleButton('clearAll', {});
+      type('1/4');
+
+      press('#', modifiers);
+      expect(output()).withContext(JSON.stringify(modifiers)).toBe('[1/4]');
+    }
+  });
+
+  it('leaves the number sign with Ctrl or Command to the browser', () => {
+    calculator();
+    type('1/4');
+
+    press('#', { ctrlKey: true });
+    press('#', { metaKey: true });
+    expect(output()).toBe('none');
   });
 
   it('leaves keys to open menus', () => {

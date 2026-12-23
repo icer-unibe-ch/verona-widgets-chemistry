@@ -2,6 +2,7 @@ import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular
 import { FormsModule } from '@angular/forms';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatFormField, MatInput, MatLabel } from '@angular/material/input';
+import { MatOption, MatSelect } from '@angular/material/select';
 import {
   provideShowcaseVeronaWidgetService,
   ShowcaseVeronaWidgetConfig,
@@ -13,7 +14,17 @@ import { Calculator } from '../../../calculator-widget/src/components/calculator
 
 @Component({
   selector: 'app-calculator-page',
-  imports: [ShowcaseVeronaWidgetDirective, Calculator, FormsModule, MatFormField, MatInput, MatLabel, MatCheckbox],
+  imports: [
+    ShowcaseVeronaWidgetDirective,
+    Calculator,
+    FormsModule,
+    MatFormField,
+    MatInput,
+    MatLabel,
+    MatCheckbox,
+    MatOption,
+    MatSelect,
+  ],
   templateUrl: './calculator-page.html',
   styleUrls: ['./calculator-page.scss', '../widget-page-common/widget-page.scss'],
   providers: [
@@ -32,6 +43,8 @@ export class CalculatorPage implements OnInit, OnDestroy {
   readonly imageWidthParam = this.config.parameterSignal('MAX_IMAGE_WIDTH_PX', intParam);
   readonly journalLinesParam = this.config.parameterSignal('JOURNAL_LINES', intParam);
 
+  readonly languageParam = this.config.parameterSignal('LANGUAGE');
+
   readonly decodedStateData = computed(() => {
     try {
       const stateData = this.service.stateData();
@@ -48,6 +61,7 @@ export class CalculatorPage implements OnInit, OnDestroy {
   constructor() {
     this.imageWidthParam.set(400);
     this.journalLinesParam.set(3);
+    this.languageParam.set('de');
   }
 
   ngOnInit() {
