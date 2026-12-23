@@ -1,3 +1,4 @@
+@let tooltips = service.texts().tooltips;
 <mat-card>
   <mat-card-content class="calculator">
     <div class="formula-area formula-right">
@@ -44,13 +45,18 @@
         matIconButton
         [matMenuTriggerFor]="historyMenu"
         [disabled]="service.historyEntries().length === 0"
-        title="Verlauf"
+        [title]="tooltips.history"
       >
         <mat-icon>history</mat-icon>
       </button>
     </div>
     <div class="header" style="grid-area: undo">
-      <button matIconButton (click)="service.undo()" [disabled]="!service.editSequence.undoAvailable()" title="Zurück">
+      <button
+        matIconButton
+        (click)="service.undo()"
+        [disabled]="!service.editSequence.undoAvailable()"
+        [title]="tooltips.undo"
+      >
         <mat-icon>undo</mat-icon>
       </button>
     </div>
@@ -59,53 +65,53 @@
         matIconButton
         (click)="service.redo()"
         [disabled]="!service.editSequence.redoAvailable()"
-        title="Wiederholen"
+        [title]="tooltips.redo"
       >
         <mat-icon>redo</mat-icon>
       </button>
     </div>
     <div class="close" style="grid-area: exit">
-      <button matIconButton (click)="service.handleClose()" title="Schließen">
+      <button matIconButton (click)="service.handleClose()" [title]="tooltips.close">
         <mat-icon>cancel</mat-icon>
       </button>
     </div>
 
     @let ne = isNavExpanded();
     @let neI = ne ? 'chevron_left' : 'chevron_right';
-    @let neT = ne ? 'Navigation ausblenden' : 'Navigation einblenden';
+    @let neT = ne ? tooltips.hideNavigation : tooltips.showNavigation;
     <div class="nav expand" style="grid-area: nav0">
       <button matIconButton (click)="toggleNavExpanded()" [title]="neT">
         <mat-icon>{{ neI }}</mat-icon>
       </button>
     </div>
     <div class="nav" style="grid-area: nav1" [style.visibility]="ne ? 'visible' : 'hidden'">
-      <button matFab (click)="service.handleButton('move', { direction: 'up' })" title="Navigation nach oben">
+      <button matFab (click)="service.handleButton('move', { direction: 'up' })" [title]="tooltips.moveUp">
         <mat-icon>keyboard_arrow_up</mat-icon>
       </button>
     </div>
     <div class="nav" style="grid-area: nav2" [style.visibility]="ne ? 'visible' : 'hidden'">
-      <button matFab (click)="service.handleButton('move', { direction: 'down' })" title="Navigation nach unten">
+      <button matFab (click)="service.handleButton('move', { direction: 'down' })" [title]="tooltips.moveDown">
         <mat-icon>keyboard_arrow_down</mat-icon>
       </button>
     </div>
     <div class="nav" style="grid-area: nav3" [style.visibility]="ne ? 'visible' : 'hidden'">
-      <button matFab (click)="service.handleButton('move', { direction: 'left' })" title="Navigation nach links">
+      <button matFab (click)="service.handleButton('move', { direction: 'left' })" [title]="tooltips.moveLeft">
         <mat-icon>keyboard_arrow_left</mat-icon>
       </button>
     </div>
     <div class="nav" style="grid-area: nav4" [style.visibility]="ne ? 'visible' : 'hidden'">
-      <button matFab (click)="service.handleButton('move', { direction: 'right' })" title="Navigation nach rechts">
+      <button matFab (click)="service.handleButton('move', { direction: 'right' })" [title]="tooltips.moveRight">
         <mat-icon>keyboard_arrow_right</mat-icon>
       </button>
     </div>
 
     <div class="control operator" style="grid-area: lpar">
-      <button matFab (click)="service.handleButton('typeInput', { input: '(' })" title="Klammer auf">
+      <button matFab (click)="service.handleButton('typeInput', { input: '(' })" [title]="tooltips.openingParenthesis">
         <span aria-hidden="true">(</span>
       </button>
     </div>
     <div class="control operator" style="grid-area: rpar">
-      <button matFab (click)="service.handleButton('typeInput', { input: ')' })" title="Klammer zu">
+      <button matFab (click)="service.handleButton('typeInput', { input: ')' })" [title]="tooltips.closingParenthesis">
         <span aria-hidden="true">)</span>
       </button>
     </div>
@@ -114,99 +120,103 @@
         matFab
         style="font-family: serif"
         (click)="service.handleButton('typeInput', { input: CONSTANT_PI })"
-        title="Konstante Pi"
+        [title]="tooltips.pi"
       >
         <span aria-hidden="true">&pi;</span>
       </button>
     </div>
     <div class="control operator" style="grid-area: pow">
-      <button matFab (click)="service.handleButton('applyExponent', { square: false })" title="Exponent">
+      <button matFab (click)="service.handleButton('applyExponent', { square: false })" [title]="tooltips.exponent">
         <span aria-hidden="true">x<sup style="font-size: 60%">&squ;</sup></span>
       </button>
     </div>
     <div class="control operator" style="grid-area: root">
-      <button matFab (click)="service.handleButton('applyRoot', { sqrt: false })" title="Wurzel">
+      <button matFab (click)="service.handleButton('applyRoot', { sqrt: false })" [title]="tooltips.root">
         <span aria-hidden="true"><sup style="font-size: 60%">&squ;</sup>&radic;x</span>
       </button>
     </div>
     <div class="control operator" style="grid-area: pow2">
-      <button matFab (click)="service.handleButton('applyExponent', { square: true })" title="Quadrat">
+      <button matFab (click)="service.handleButton('applyExponent', { square: true })" [title]="tooltips.square">
         <span aria-hidden="true">x<sup style="font-size: 60%">2</sup></span>
       </button>
     </div>
     <div class="control operator" style="grid-area: sqrt">
-      <button matFab (click)="service.handleButton('applyRoot', { sqrt: true })" title="Quadratwurzel">
+      <button matFab (click)="service.handleButton('applyRoot', { sqrt: true })" [title]="tooltips.squareRoot">
         <span aria-hidden="true"><sup style="font-size: 60%">2</sup>&radic;x</span>
       </button>
     </div>
     <div class="control operator svg-icon" style="grid-area: frac">
-      <button matFab (click)="service.handleButton('applyFraction', { composite: false })" title="Bruchstrich">
+      <button matFab (click)="service.handleButton('applyFraction', { composite: false })" [title]="tooltips.fraction">
         <mat-icon svgIcon="calc:true_fraction" />
       </button>
     </div>
     <div class="control operator svg-icon" style="grid-area: comp">
-      <button matFab (click)="service.handleButton('applyFraction', { composite: true })" title="Ganzzahl mit Bruch">
+      <button
+        matFab
+        (click)="service.handleButton('applyFraction', { composite: true })"
+        [title]="tooltips.compositeFraction"
+      >
         <mat-icon svgIcon="calc:composite_fraction" />
       </button>
     </div>
 
     <div class="control clear" style="grid-area: C">
-      <button matFab (click)="service.handleButton('clearAll', {})" title="Lösche gesamte Eingabe">
+      <button matFab (click)="service.handleButton('clearAll', {})" [title]="tooltips.clearAll">
         <span aria-hidden="true">C</span>
       </button>
     </div>
     <div class="control numpad svg-icon" style="grid-area: back">
-      <button matFab (click)="service.handleButton('backspace', {})" title="Rücktaste">
+      <button matFab (click)="service.handleButton('backspace', {})" [title]="tooltips.backspace">
         <mat-icon>backspace</mat-icon>
       </button>
     </div>
     @for (d of DIGITS; track d) {
       <div class="control numpad" [style.grid-area]="`num${d}`">
-        <button matFab (click)="service.handleButton('typeInput', { input: d })" [title]="`Zahl ${d}`">
+        <button matFab (click)="service.handleButton('typeInput', { input: d })" [title]="`${tooltips.digit} ${d}`">
           <span aria-hidden="true">{{ d }}</span>
         </button>
       </div>
     }
     <div class="control numpad" style="grid-area: neg">
-      <button matFab (click)="service.handleButton('toggleNegate', {})" title="Wechsle Vorzeichen">
+      <button matFab (click)="service.handleButton('toggleNegate', {})" [title]="tooltips.toggleSign">
         <span aria-hidden="true">&plus;&frasl;&minus;</span>
       </button>
     </div>
     <div class="control numpad" style="grid-area: dot">
-      <button matFab (click)="service.handleButton('typeInput', { input: '.' })" title="Komma">
+      <button matFab (click)="service.handleButton('typeInput', { input: '.' })" [title]="tooltips.decimalSeparator">
         <span aria-hidden="true">&comma;</span>
       </button>
     </div>
 
     <div class="control operation" style="grid-area: add">
-      <button matFab (click)="service.handleButton('typeInput', { input: '+' })" title="Addition">
+      <button matFab (click)="service.handleButton('typeInput', { input: '+' })" [title]="tooltips.add">
         <span aria-hidden="true">&plus;</span>
       </button>
     </div>
     <div class="control operation" style="grid-area: sub">
-      <button matFab (click)="service.handleButton('typeInput', { input: '-' })" title="Subtraktion">
+      <button matFab (click)="service.handleButton('typeInput', { input: '-' })" [title]="tooltips.subtract">
         <span aria-hidden="true">&minus;</span>
       </button>
     </div>
     <div class="control operation" style="grid-area: div">
-      <button matFab (click)="service.handleButton('typeInput', { input: '/' })" title="Geteilt durch">
+      <button matFab (click)="service.handleButton('typeInput', { input: '/' })" [title]="tooltips.divide">
         <span aria-hidden="true">&divide;</span>
       </button>
     </div>
     <div class="control operation" style="grid-area: mul">
-      <button matFab (click)="service.handleButton('typeInput', { input: '*' })" title="Multiplikation">
+      <button matFab (click)="service.handleButton('typeInput', { input: '*' })" [title]="tooltips.multiply">
         <span aria-hidden="true">&times;</span>
       </button>
     </div>
 
     <div class="control operation" style="grid-area: eval">
-      <button matFab (click)="service.handleEvaluation('decimal')" title="Rechnung dezimal ausführen">
+      <button matFab (click)="service.handleEvaluation('decimal')" [title]="tooltips.evaluateDecimal">
         <span aria-hidden="true">&equals;</span>
       </button>
     </div>
     <div class="control operation" style="grid-area: dec">
-      <button matFab (click)="service.handleEvaluation('fraction')" title="Rechnung als Bruch ausführen">
-        <span aria-hidden="true">&rArr;B</span>
+      <button matFab (click)="service.handleEvaluation('fraction')" [title]="tooltips.evaluateFraction">
+        <span aria-hidden="true">&rArr;{{ service.texts().keyLabels.evaluateFraction }}</span>
       </button>
     </div>
   </mat-card-content>

@@ -214,6 +214,12 @@ Das `calculator-widget` ist ein Verona-Widget Modul, welches einen Taschenrechne
   - Provides `CalculatorService`
   - Rendert Taschenrechner, welcher State mit LaTeX als Protokoll kommuniziert
   - Skaliert auf die verfügbare Größe; Standardgröße 582 × 836 px, überschreibbar mit `--calculator-width` und `--calculator-height`
+- Widget-Parameter
+  - `JOURNAL_LINES`: Anzahl der gespeicherten Rechnungen (Standard `3`)
+  - `MAX_IMAGE_WIDTH_PX`: Breite der Bilder der Rechnungen in Pixeln (Standard `200`)
+  - `LANGUAGE`: Sprache der Texte, `de` (Standard), `fr` oder `it`, optional mit Region, z.B. `fr-CH`
+    - Die Region `CH` aktiviert zusätzlich die Zirkumflex-Taste von Schweizer Tastaturen für Exponenten
+- Übersetzungen liegen in `src/i18n`; eine weitere Sprache braucht dort eine Datei und einen Eintrag in `CALCULATOR_TEXTS`
 
 ### Modul `showcase-widgets`
 

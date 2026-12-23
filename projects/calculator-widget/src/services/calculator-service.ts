@@ -2,6 +2,7 @@ import { computed, EventEmitter, inject, Injectable, OnDestroy, Signal, signal, 
 import { castDraft, produce } from 'immer';
 import { historySignal, HistorySignal, VeronaWidgetService } from 'verona-widget';
 import * as M from '../models';
+import { CALCULATOR_TEXTS, DEFAULT_LOCALE, parseLocale } from '../i18n';
 import { CalculatorImageRenderer } from './calculator-image-renderer.service';
 
 //#region Service data structures
@@ -47,20 +48,6 @@ export type EditCommandDetails<N extends M.EditCommand.Name> = Omit<M.EditComman
 //#endregion
 //#region Helpers
 
-const ISSUE_MESSAGES = {
-  empty: 'Leere Eingabe',
-  incomplete: 'Unvollständige Eingabe',
-  unexpectedToken: 'Unerwartete Eingabe',
-  unexpectedEnd: 'Unerwartetes Ende der Eingabe',
-  invalidNumber: 'Ungültige Zahl',
-  syntaxError: 'Syntaxfehler',
-  divisionByZero: 'Teilung durch Null',
-  indeterminate: 'Ergebnis nicht bestimmt',
-  nonFinite: 'Ergebnis ist keine endliche Zahl',
-  complexResult: 'Komplexe Zahl nicht berechenbar',
-  unsupported: 'Berechnung wird nicht unterstützt',
-} as const satisfies Record<M.CompileToFormulaIssueCode | M.FormulaEvalIssueCode, string>;
-
 const DEFAULT_JOURNAL_LINES = 3;
 const DEFAULT_IMAGE_WIDTH_PX = 200;
 
@@ -98,6 +85,9 @@ export class CalculatorService implements OnDestroy {
   readonly imageWidthPx = this.computeParameter('MAX_IMAGE_WIDTH_PX', DEFAULT_IMAGE_WIDTH_PX, (value, defaultInt) =>
     toIntOrDefault(value, defaultInt, 1),
   );
+
+  readonly locale = this.computeParameter('LANGUAGE', DEFAULT_LOCALE, parseLocale);
+  readonly texts = computed(() => CALCULATOR_TEXTS[this.locale().language]);
 
   readonly editSequence: HistorySignal<M.EditSequence>;
   readonly caretTokenId = signal<null | M.EditTokenId>(null);
@@ -384,6 +374,8 @@ export class CalculatorService implements OnDestroy {
       case 'Backquote': // German layout: key left of '1'
       case 'BracketLeft': // French layout: key right of 'P'
         return !event.shiftKey;
+      case 'Equal': // Swiss layout; on a German one, this key is an accent, and the event does not tell them apart
+        return !event.shiftKey && this.locale().region === 'CH';
       case 'Digit6': // US-international layout: Shift+6
         return event.shiftKey;
       default:
@@ -452,14 +444,14 @@ export class CalculatorService implements OnDestroy {
     const compileResult = M.compileToFormula(inputSequence);
     if (!compileResult.ok) {
       const { code, tokenId, sequenceId } = compileResult.issue;
-      const message = ISSUE_MESSAGES[code] || 'Unbekannter Eingabefehler?';
+      const message = this.texts().issues[code];
       return M.Result.issue({ message, tokenId: tokenId ?? sequenceId });
     }
 
     const evaluationResult = M.evaluateFormula(compileResult.value);
     if (!evaluationResult.ok) {
       const { code, sourceTokenId } = evaluationResult.issue;
-      const message = ISSUE_MESSAGES[code] || 'Unbekannter Mathefehler?';
+      const message = this.texts().issues[code];
       return M.Result.issue({ message, tokenId: sourceTokenId });
     }
 

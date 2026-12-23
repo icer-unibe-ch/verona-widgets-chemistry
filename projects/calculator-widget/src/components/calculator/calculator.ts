@@ -15,6 +15,7 @@ import { ConstantSymbol } from '../../models';
   selector: 'app-calculator',
   templateUrl: './calculator.html',
   styleUrl: './calculator.scss',
+  host: { '[attr.lang]': 'service.locale().language' },
   providers: [
     CalculatorService,
     CalculatorImageRenderer,

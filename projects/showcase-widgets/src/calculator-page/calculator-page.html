@@ -12,6 +12,19 @@
     </mat-form-field>
   </div>
   <div class="params-column">
+    <mat-form-field>
+      <mat-label>Language</mat-label>
+      <mat-select [(ngModel)]="languageParam">
+        <mat-option value="de">German</mat-option>
+        <mat-option value="de-CH">German (Switzerland)</mat-option>
+        <mat-option value="fr">French</mat-option>
+        <mat-option value="fr-CH">French (Switzerland)</mat-option>
+        <mat-option value="it">Italian</mat-option>
+        <mat-option value="it-CH">Italian (Switzerland)</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+  <div class="params-column">
     <mat-checkbox [(ngModel)]="calculatorActive">Show calculator</mat-checkbox>
   </div>
 </div>
